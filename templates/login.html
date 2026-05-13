@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EcoRoute AI • Organizer Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <div class="login-container">
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <div class="brand-section">
+          <div class="brand-logo">
+            <i class="fas fa-recycle"></i>
+          </div>
+          <h1 class="brand-title">EcoRoute AI</h1>
+          <p class="brand-subtitle">SMART WASTE, CLEANER FUTURE</p>
+        </div>
+
+        <div class="hero-content">
+          <h2 class="hero-title">
+            Smart Waste Collection<br>
+            Waste Route <span class="highlight">Optimization</span>
+          </h2>
+          <p class="hero-description">
+            Our intelligent system analyzes real-time data from smart bins to generate optimized collection routes, reducing cost, time and environmental impact.
+          </p>
+        </div>
+
+        <div class="hero-image">
+          <div class="city-silhouette"></div>
+          <div class="route-lines"></div>
+          <div class="truck-icon">
+            <i class="fas fa-truck"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <div class="login-card">
+          <div class="login-header">
+            <div class="avatar">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="login-title">
+              <h2>Organizer Login</h2>
+              <p>Authorized access only</p>
+            </div>
+          </div>
+
+          <form class="login-form" method="post" action="/login">
+            <div class="form-group">
+              <label for="email">Username / Email</label>
+              <input
+                type="text"
+                id="email"
+                name="email"
+                placeholder="Enter your username or email"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="password-input">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button type="button" class="password-toggle" id="password-toggle">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            {% if error %}
+            <div class="error-message">
+              <i class="fas fa-exclamation-triangle"></i>
+              <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <div class="form-options">
+              <label class="checkbox-container">
+                <input type="checkbox" name="remember" id="remember" />
+                <span class="checkmark"></span>
+                Remember me
+              </label>
+              <a href="#" class="forgot-password">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="login-button">
+              <span>LOGIN</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <div class="security-notice">
+            <div class="security-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="security-content">
+              <h4>Secure Access</h4>
+              <p>Authorized Personnel Only</p>
+              <small>All activities are monitored and logged</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Password toggle functionality
+      document.getElementById('password-toggle').addEventListener('click', function() {
+        const passwordInput = document.getElementById('password');
+        const icon = this.querySelector('i');
+
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        } else {
+          passwordInput.type = 'password';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        }
+      });
+    </script>
+  </body>
+</html>
+

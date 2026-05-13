@@ -1,0 +1,115 @@
+function statusColor(status) {
+  switch (status) {
+    case "threshold_urgent":
+      return "#fb7185";
+    case "ml_urgent":
+      return "#c084fc";
+    case "warning":
+      return "#fbbf24";
+    default:
+      return "#2dd4bf";
+  }
+}
+
+function binIcon(status) {
+  const c = statusColor(status);
+  return L.divIcon({
+    className: "",
+    html: `<div style="
+      width:14px;height:14px;border-radius:99px;
+      background:${c};
+      box-shadow:0 0 0 6px rgba(0,0,0,.15), 0 0 0 2px rgba(255,255,255,.18) inset;
+      border:1px solid rgba(255,255,255,.25);
+    "></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+  });
+}
+
+function truckIcon(color = "rgba(79,140,255,.25)") {
+  return L.divIcon({
+    className: "",
+    html: `<div style="
+      width:28px;height:28px;border-radius:10px;
+      background:${color};
+      border:1px solid rgba(79,140,255,.55);
+      display:grid;place-items:center;
+      box-shadow:0 8px 20px rgba(0,0,0,.35);
+      color:#e8eefc;font-size:14px;
+    ">🚚</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+}
+
+export function createSimMap(el, { center = [11.0168, 76.9558], zoom = 12, onBinClick } = {}) {
+  const map = L.map(el, { zoomControl: true }).setView(center, zoom);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(map);
+
+  const binMarkers = new Map();
+  const truckMarkers = new Map();
+
+  function animateMarker(marker, targetLatLng, duration = 1000) {
+    const startLatLng = marker.getLatLng();
+    const startTime = Date.now();
+
+    function animate() {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      const lat = startLatLng.lat + (targetLatLng.lat - startLatLng.lat) * progress;
+      const lng = startLatLng.lng + (targetLatLng.lng - startLatLng.lng) * progress;
+
+      marker.setLatLng([lat, lng]);
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    animate();
+  }
+
+  function upsertBins(bins) {
+    for (const b of bins) {
+      const key = String(b.id);
+      // Map your sim x/y to lat/lng using a simple affine mapping (demo).
+      // If you later have real lat/lng per bin from Firebase, replace this.
+      const lat = 11.0168 + (b.y - 6) * 0.0022;
+      const lng = 76.9558 + (b.x - 6) * 0.0022;
+      const pos = [lat, lng];
+      const icon = binIcon(b.status);
+      if (!binMarkers.has(key)) {
+        const m = L.marker(pos, { icon }).addTo(map);
+        m.on("click", () => onBinClick?.(b.id));
+        binMarkers.set(key, m);
+      } else {
+        const m = binMarkers.get(key);
+        m.setLatLng(pos);
+        m.setIcon(icon);
+      }
+    }
+  }
+
+  function upsertTrucks(trucks) {
+    for (const t of trucks) {
+      const key = String(t.id);
+      const lat = 11.0168 + (t.y - 6) * 0.0022;
+      const lng = 76.9558 + (t.x - 6) * 0.0022;
+      const pos = [lat, lng];
+      if (!truckMarkers.has(key)) {
+        const m = L.marker(pos, { icon: truckIcon(t.color) }).addTo(map);
+        truckMarkers.set(key, m);
+      } else {
+        const marker = truckMarkers.get(key);
+        animateMarker(marker, L.latLng(pos), 1000); // Animate over 1 second
+      }
+    }
+  }
+
+  return { map, upsertBins, upsertTrucks };
+}
+

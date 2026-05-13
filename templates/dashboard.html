@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard • Smart Waste Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+  </head>
+  <body>
+    <div id="app">
+      <div class="login-wrap">
+        <div class="login">
+          <div class="hd">
+            <h2>Loading dashboard…</h2>
+            <p style="color:var(--muted);">Please wait while the app starts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="login-wrap">
+        <div class="login">
+          <div class="hd">
+            <h2>JavaScript required</h2>
+            <p style="color:var(--muted);">Enable JavaScript to use the dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </noscript>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script type="module" src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+  </body>
+</html>
+
